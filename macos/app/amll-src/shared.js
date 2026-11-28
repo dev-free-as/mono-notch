@@ -1,0 +1,4 @@
+import {LyricPlayer,LayoutAlignAnchor} from '@applemusic-like-lyrics/core';
+import data from '../amll-data.cjs';
+export {data};
+export function createPlayer(target,{compact=false,onSeek}={}){const player=new LyricPlayer();player.setOptimizeOptions({normalizeSpaces:false,resetLineTimestamps:false,syncMainAndBackgroundLines:false,cleanUnintentionalOverlaps:false,tryAdvanceStartTime:false});player.setEnableBlur(true);player.setEnableScale(true);player.setEnableSpring(!matchMedia('(prefers-reduced-motion: reduce)').matches);player.setAlignAnchor(LayoutAlignAnchor.Center);player.setAlignPosition(compact?.35:.4);player.setWordFadeWidth(.5);player.addEventListener('line-click',event=>{const line=player.getLyricLines()[event.lineIndex];if(line&&onSeek)onSeek(line.startTime/1000)});target.append(player.getElement());return player}

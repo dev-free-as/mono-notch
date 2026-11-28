@@ -1,0 +1,1 @@
+const esbuild=require('esbuild'),path=require('path');const root=path.resolve(__dirname,'..');esbuild.buildSync({entryPoints:[path.join(root,'app/qr-entry.js')],outfile:path.join(root,'app/assets/remote-qr.js'),bundle:true,minify:true,format:'iife',platform:'browser',legalComments:'linked'});

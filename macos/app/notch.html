@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src https: data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mono Notch 가사</title>
+<link rel="stylesheet" href="assets/amll-notch.css"><link rel="stylesheet" href="notch.css">
+</head>
+<body>
+<div id="island" class="island" hidden>
+ <div class="fillet l" aria-hidden="true"></div><div class="fillet r" aria-hidden="true"></div>
+ <div class="clip">
+ <section class="compact" aria-hidden="false">
+  <div class="top">
+   <div class="art sm"><img alt=""><span>♪</span></div>
+   <div class="row"><div class="lines" id="compact-lines"></div></div>
+   <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="below"><div class="lines" id="below-lines"></div></div>
+ </section>
+ <section class="expanded" aria-hidden="true">
+  <div class="spacer"></div>
+  <div class="head">
+   <button class="art lg" id="open-art" type="button" aria-label="Mono Notch 열기"><img alt=""><span>♪</span></button>
+   <button class="meta" id="open-meta" type="button" aria-label="Mono Notch 열기"><b id="title"></b><small><span id="status" class="status"></span><span id="artist"></span></small></button>
+   <div class="controls">
+    <button type="button" data-action="previoustrack" aria-label="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM20 5.6v12.8a.8.8 0 0 1-1.25.66L9.6 12.66a.8.8 0 0 1 0-1.32l9.15-6.4A.8.8 0 0 1 20 5.6"/></svg></button>
+    <button type="button" data-action="toggle" class="play" aria-label="재생 일시정지"><svg viewBox="0 0 24 24"><path class="i-pause" d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z"/><path class="i-play" d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l10.7-6.8a.9.9 0 0 0 0-1.54L9.37 4.43A.9.9 0 0 0 8 5.2"/></svg></button>
+    <button type="button" data-action="nexttrack" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM4 5.6v12.8a.8.8 0 0 0 1.25.66l9.15-6.4a.8.8 0 0 0 0-1.32l-9.15-6.4A.8.8 0 0 0 4 5.6"/></svg></button>
+   </div>
+  </div>
+  <div class="lyric"><div id="notch-amll" aria-label="동기화 가사"></div>
+   <div class="lines current" id="current-lines"></div>
+   <div class="next" id="next-line"></div>
+  </div>
+  <div class="progress"><span id="elapsed">0:00</span><div class="bar"><i id="fill"></i></div><span id="remain">-0:00</span></div>
+ </section>
+ </div>
+</div>
+<script src="notch-renderer.cjs"></script><script src="assets/amll-notch.js"></script>
+</body>
+</html>

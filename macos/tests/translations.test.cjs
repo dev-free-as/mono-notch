@@ -1,0 +1,6 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),t=require('../app/translations.cjs');
+const rows=[{t:1,text:'Hello world',words:[{t:1,d:1,w:'Hello world'}]},{t:3,text:'Here I am'},{t:5,text:'Stay with me'}],translated=rows.map((r,i)=>({text:r.text,tr:['안녕 세상','나 여기 있어','나와 함께 있어'][i]}));
+test('server translations match lyric text without changing word timing',()=>{const result=t.merge(rows,translated);assert.equal(result[0].tr,'안녕 세상');assert.equal(result[0].words,rows[0].words);assert.equal(result[1].t,3);assert.equal(rows[0].tr,undefined);assert.equal(t.merge(rows,[translated[0]]),rows)});
+test('ambiguous repeated source translations are not attached',()=>{assert.equal(t.merge(rows,[...translated,{text:'Hello world',tr:'서로 다른 번역'}]),rows)});
+test('imported timed translations require nearby unique timestamps',()=>{const result=t.imported(rows,'[00:01.10]안녕 세상\n[00:03.00]나 여기 있어\n[00:05.00]나와 함께 있어');assert.equal(result[0].tr,'안녕 세상');assert.equal(result[0].words,rows[0].words);assert.throws(()=>t.imported(rows,'[01:10]맞지 않는 시간'));assert.throws(()=>t.imported(rows,'하나뿐인 줄'))});
+test('plain translation import maps only the same line count',()=>{assert.equal(t.imported(rows,'안녕 세상\n나 여기 있어\n나와 함께 있어')[2].tr,'나와 함께 있어')});

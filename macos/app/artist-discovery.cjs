@@ -1,0 +1,9 @@
+'use strict';
+const pending=new Map(),cache=new Map();
+async function discover(t,{signal,request}={}){
+ const p=require('./providers.cjs');if(!t?.artist||!t.title||!(t.duration>0))return t;const key=p.norm(t.artist)+'|'+p.norm(t.title);const old=cache.get(key);if(old&&Date.now()-old.at<(old.value.artistAliases?.length?86400000:60000))return {...t,...old.value};
+ if(p.artistVariants(t.artist).some(x=>/^[A-Za-z0-9 .&'’_-]+$/.test(x)))return t;
+ request||=p.jsonRequest;if(pending.has(key))return {...t,...await pending.get(key)};
+ const job=(async()=>{try{const timedSignal=signal?AbortSignal.any([signal,AbortSignal.timeout(6500)]):AbortSignal.timeout(6500);const found=await request('https://itunes.apple.com/search?'+new URLSearchParams({term:t.artist+' '+t.title,entity:'song',country:'kr',limit:'20'}),{signal:timedSignal});const exact=(found.results||[]).find(x=>p.identity(x.artistName,x.trackName,t)&&Math.abs(Number(x.trackTimeMillis)/1000-t.duration)<=3&&Number.isInteger(x.trackId)&&Number.isInteger(x.artistId));if(!exact)return {};const lookup=await request('https://itunes.apple.com/lookup?'+new URLSearchParams({id:String(exact.trackId),country:'us',lang:'en_us'}),{signal:timedSignal});const translated=(lookup.results||[]).find(x=>x.trackId===exact.trackId&&x.artistId===exact.artistId&&Math.abs(Number(x.trackTimeMillis)/1000-t.duration)<=3);if(!translated)return {};const safe=x=>typeof x==='string'&&x.length>0&&x.length<200;return {artistAliases:[translated.artistName].filter(safe),titleAliases:[translated.trackName].filter(safe)}}catch{return {}}})();pending.set(key,job);try{const value=await job;if(!signal?.aborted){cache.set(key,{at:Date.now(),value});if(cache.size>128)cache.delete(cache.keys().next().value)}return {...t,...value}}finally{pending.delete(key)}
+}
+module.exports={discover};

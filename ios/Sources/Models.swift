@@ -1,0 +1,51 @@
+import Foundation
+
+struct Song: Codable, Identifiable, Equatable {
+  let id: String
+  let title: String
+  let artist: String
+  let album: String
+  let duration: Double
+  var position: Double?
+  var playing: Bool?
+}
+struct LyricRow: Codable, Identifiable {
+  var id: String { "\(t ?? -1)-\(text)" }
+  let t: Double?
+  let text: String
+  let tr: String?
+}
+struct QueueItem: Codable, Identifiable {
+  let id: String
+  let track: Song
+}
+struct RemoteQueue: Codable {
+  var items: [QueueItem]
+  var error: String
+}
+struct Playback: Codable {
+  var connected: Bool
+  var macName: String
+  var track: Song?
+  var queue: RemoteQueue
+  var volume: Double
+  var lyricRevision: String
+  var rows: [LyricRow]?
+  var index: Int
+  var timed: Bool
+  var artworkRevision: String
+  var sentAt: Double
+}
+struct PairReply: Decodable {
+  let token: String
+  let name: String
+  let deviceId: String
+}
+struct SearchReply: Decodable { let tracks: [Song] }
+struct APIError: Decodable { let error: String }
+struct PairConnection: Codable {
+  let host: String
+  let pin: String
+  let token: String
+  let name: String
+}

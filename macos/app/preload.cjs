@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('mono',Object.freeze({action:(name,value)=>ipcRenderer.invoke('action',name,value),onLibraryState:cb=>ipcRenderer.on('library-state',(_,s)=>cb(s)),onState:cb=>ipcRenderer.on('state',(_,s)=>cb(s))}));

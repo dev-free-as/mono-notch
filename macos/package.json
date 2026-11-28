@@ -1,0 +1,61 @@
+{
+  "name": "mono-notch",
+  "version": "0.15.0",
+  "productName": "Mono Notch",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs app/notch.test.cjs",
+    "build:mac": "electron-builder --mac --arm64 --dir",
+    "build:lyrics": "node scripts/build-lyrics.cjs",
+    "build:qr": "node scripts/build-qr.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.3",
+    "esbuild": "0.28.2",
+    "@applemusic-like-lyrics/core": "0.7.2",
+    "qrcode": "1.5.4"
+  },
+  "build": {
+    "appId": "dev.mono.notch.public",
+    "productName": "Mono Notch",
+    "files": [
+      "app/**/*",
+      "package.json",
+      "LICENSE",
+      "LICENSING.md"
+    ],
+    "mac": {
+      "identity": null,
+      "category": "public.app-category.music",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "현재 Apple Music 곡과 재생 상태를 표시하고 재생을 제어합니다."
+      },
+      "target": [
+        "dir"
+      ],
+      "icon": "app/icon.icns"
+    },
+    "npmRebuild": false,
+    "nodeGypRebuild": false
+  },
+  "description": "macOS-only Apple Music notch companion with synchronized lyrics and an iPhone remote",
+  "author": {
+    "name": "dev-free-as",
+    "url": "https://github.com/dev-free-as"
+  },
+  "license": "AGPL-3.0-only",
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dev-free-as/mono-notch.git",
+    "directory": "macos"
+  },
+  "homepage": "https://github.com/dev-free-as/mono-notch"
+}

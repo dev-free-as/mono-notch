@@ -1,0 +1,7 @@
+'use strict';
+const crypto=require('node:crypto'),{parse}=require('./lyrics.cjs');
+const textKey=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const revision=rows=>crypto.createHash('sha256').update(JSON.stringify(rows.map(r=>r.text))).digest('hex');
+function merge(rows,candidate,{minimum=3,coverage=.6}={}){const map=new Map();for(const r of candidate||[]){const k=textKey(r.text),v=typeof r.tr==='string'?r.tr.trim():'';if(!k||!v||v.length>5000||textKey(v)===k)continue;if(map.has(k)&&map.get(k)!==v)map.set(k,null);else if(!map.has(k))map.set(k,v)}const eligible=rows.filter(r=>textKey(r.text)),matched=eligible.filter(r=>map.get(textKey(r.text)));if(matched.length<minimum||matched.length/Math.max(1,eligible.length)<coverage)return rows;return rows.map(r=>r.tr||!map.get(textKey(r.text))?r:{...r,tr:map.get(textKey(r.text))})}
+function imported(rows,text){if(typeof text!=='string'||Buffer.byteLength(text)>1024*1024)throw Error('1MB 이하 번역 파일을 선택하세요.');const doc=parse(text);let result;if(doc.timed){result=rows.map(r=>{if(!Number.isFinite(r.t))return r;const near=doc.rows.filter(x=>Math.abs(x.t-r.t)<=.35);return near.length===1?{...r,tr:near[0].text}:r});if(!result.some((r,i)=>r.tr!==rows[i].tr))throw Error('현재 가사와 시간이 맞는 번역 줄이 없어요.')}else{const values=doc.rows.map(r=>r.text).filter(x=>x.trim());if(values.length!==rows.length)throw Error(`번역은 현재 가사와 같은 ${rows.length}줄로 준비하거나, 시간이 포함된 LRC 파일을 선택하세요.`);result=rows.map((r,i)=>({...r,tr:values[i]}))}return result}
+module.exports={textKey,revision,merge,imported};
