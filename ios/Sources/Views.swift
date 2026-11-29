@@ -60,22 +60,33 @@ struct RootView: View {
     .onChange(of: client.connection?.token) { _, _ in connectionSheet = false }
   }
 }
+struct ArtworkBackdrop: View {
+  let image: UIImage?
+  var body: some View {
+    GeometryReader { proxy in
+      if let image {
+        Image(uiImage: image).resizable().scaledToFill().frame(
+          width: proxy.size.width, height: proxy.size.height
+        ).blur(radius: 70).opacity(0.09).clipped()
+      }
+    }.allowsHitTesting(false).accessibilityHidden(true)
+  }
+}
 struct AlbumArtwork: View {
   @EnvironmentObject var client: RemoteClient
   var id: String
   var radius: CGFloat = 14
   var body: some View {
-    ZStack {
-      RoundedRectangle(cornerRadius: radius).fill(Color.secondary.opacity(0.09))
+    RoundedRectangle(cornerRadius: radius).fill(Color.secondary.opacity(0.09)).aspectRatio(
+      1, contentMode: .fit
+    ).overlay {
       if let image = client.coverImages[id] {
         Image(uiImage: image).resizable().scaledToFill()
       } else {
         Image(systemName: "music.note").font(.system(size: 24, weight: .medium)).foregroundStyle(
           .tertiary)
       }
-    }.aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: radius)).task(
-      id: id
-    ) { await client.loadCover(id) }
+    }.clipShape(RoundedRectangle(cornerRadius: radius)).task(id: id) { await client.loadCover(id) }
   }
 }
 struct PlayerView: View {
@@ -91,12 +102,8 @@ struct PlayerView: View {
       GeometryReader { geo in
         ZStack {
           Color(uiColor: .systemBackground)
-          if let image = client.artwork {
-            Image(uiImage: image).resizable().scaledToFill().blur(radius: 90).opacity(0.09)
-              .ignoresSafeArea()
-          }
           ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 18) {
               HStack(spacing: 7) {
                 Image(systemName: "laptopcomputer")
                 Text(client.playback?.macName ?? "Mac").lineLimit(1)
@@ -115,10 +122,13 @@ struct PlayerView: View {
                       .tertiary)
                   }
                 }
-              }.frame(width: min(geo.size.width - 56, 340), height: min(geo.size.width - 56, 340))
-                .clipShape(RoundedRectangle(cornerRadius: 20)).shadow(
-                  color: .black.opacity(0.16), radius: 24, y: 12
-                ).frame(maxWidth: .infinity).padding(.vertical, 12)
+              }.frame(
+                width: min(geo.size.width - 56, min(320, max(180, geo.size.height * 0.34))),
+                height: min(geo.size.width - 56, min(320, max(180, geo.size.height * 0.34)))
+              )
+              .clipShape(RoundedRectangle(cornerRadius: 20)).shadow(
+                color: .black.opacity(0.16), radius: 24, y: 12
+              ).frame(maxWidth: .infinity).padding(.vertical, 12)
               VStack(alignment: .leading, spacing: 7) {
                 Text(client.playback?.track?.title ?? "재생 중인 곡 없음").font(
                   .system(size: 25, weight: .bold)
@@ -176,9 +186,11 @@ struct PlayerView: View {
                   Image(systemName: "list.bullet").font(.title3).frame(width: 44, height: 44)
                 }.accessibilityLabel("대기열")
               }.font(.subheadline.weight(.semibold))
-            }.padding(28)
-          }
-        }.frame(width: geo.size.width, height: geo.size.height).clipped()
+            }.padding(28).frame(width: geo.size.width)
+          }.frame(width: geo.size.width)
+        }.background { ArtworkBackdrop(image: client.artwork) }.frame(
+          width: geo.size.width, height: geo.size.height
+        ).clipped()
       }.navigationBarHidden(true).sheet(isPresented: $lyrics) { LyricsView() }.onAppear {
         volume = client.playback?.volume ?? 50
       }.onChange(of: client.playback?.volume) { _, value in
@@ -195,29 +207,27 @@ struct LyricsView: View {
     NavigationStack {
       ZStack {
         Color(uiColor: .systemBackground)
-        if let image = client.artwork {
-          Image(uiImage: image).resizable().scaledToFill().blur(radius: 100).opacity(0.1)
-            .ignoresSafeArea()
-        }
         if client.lyrics.isEmpty {
           ContentUnavailableView(
             "가사 없음", systemImage: "quote.bubble", description: Text("Mac에서 가사를 가져오면 여기에 표시됩니다."))
         } else {
           LyricsWebView(translation: translation)
         }
-      }.clipped().navigationTitle(client.playback?.track?.title ?? "가사")
-        .navigationBarTitleDisplayMode(.inline).toolbar {
-          ToolbarItem(placement: .topBarLeading) {
-            Button {
-              dismiss()
-            } label: {
-              Image(systemName: "chevron.down")
-            }.accessibilityLabel("가사 닫기")
-          }
-          ToolbarItem(placement: .topBarTrailing) {
-            Toggle("번역", isOn: $translation).toggleStyle(.button).font(.caption.weight(.semibold))
-          }
+      }.background { ArtworkBackdrop(image: client.artwork) }.clipped().navigationTitle(
+        client.playback?.track?.title ?? "가사"
+      )
+      .navigationBarTitleDisplayMode(.inline).toolbar {
+        ToolbarItem(placement: .topBarLeading) {
+          Button {
+            dismiss()
+          } label: {
+            Image(systemName: "chevron.down")
+          }.accessibilityLabel("가사 닫기")
         }
+        ToolbarItem(placement: .topBarTrailing) {
+          Toggle("번역", isOn: $translation).toggleStyle(.button).font(.caption.weight(.semibold))
+        }
+      }
     }
   }
 }
@@ -354,7 +364,7 @@ struct CollectionView: View {
           ProgressView().padding(40)
         } else {
           LazyVStack(spacing: 0) {
-            ForEach(Array(tracks.enumerated()),id: \.offset) { _,song in
+            ForEach(Array(tracks.enumerated()), id: \.offset) { _, song in
               SongRow(song: song)
               Divider().padding(.leading, 66)
             }

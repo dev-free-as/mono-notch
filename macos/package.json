@@ -1,6 +1,6 @@
 {
   "name": "mono-notch",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "productName": "Mono Notch",
   "main": "app/main.cjs",
   "scripts": {

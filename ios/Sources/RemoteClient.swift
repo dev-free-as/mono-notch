@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import ImageIO
 import Security
 import SwiftUI
 
@@ -194,7 +195,7 @@ enum Vault {
         if !s.artworkRevision.isEmpty,
           let data = try? await raw(host: c.host, path: "/v1/artwork", token: c.token)
         {
-          artwork = UIImage(data: data)
+          artwork = thumbnail(data, maxPixels: 1024)
         }
       }
     } catch { if !Task.isCancelled { status = "재연결 중" } }
@@ -279,6 +280,19 @@ enum Vault {
   func coverID(for song: Song) -> String {
     catalog?.albums.first(where: { $0.id == song.albumId })?.artworkId ?? song.id
   }
+  private func thumbnail(_ data: Data, maxPixels: Int = 640) -> UIImage? {
+    guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+      let image = CGImageSourceCreateThumbnailAtIndex(
+        source, 0,
+        [
+          kCGImageSourceCreateThumbnailFromImageAlways: true,
+          kCGImageSourceCreateThumbnailWithTransform: true,
+          kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+          kCGImageSourceShouldCacheImmediately: true,
+        ] as CFDictionary)
+    else { return nil }
+    return UIImage(cgImage: image)
+  }
   func loadCover(_ id: String) async {
     guard !id.isEmpty, coverImages[id] == nil, let c = connection else { return }
     if let job = coverJobs[id] {
@@ -286,19 +300,25 @@ enum Vault {
       return
     }
     let job = Task {
-      do {
-        let data = try await raw(host: c.host, path: "/v1/artwork?track=" + id, token: c.token)
-        guard !Task.isCancelled, connection?.token == c.token, let image = UIImage(data: data)
-        else { return }
-        if coverImages.count > 100, let first = coverImages.keys.first {
-          coverImages.removeValue(forKey: first)
-        }
-        coverImages[id] = image
-      } catch {}
+      for attempt in 0..<14 {
+        guard !Task.isCancelled, connection?.token == c.token else { return }
+        do {
+          let data = try await raw(
+            host: c.host, path: "/v1/artwork?track=" + id + "&async=1", token: c.token)
+          if let image = thumbnail(data) {
+            guard connection?.token == c.token else { return }
+            if coverImages.count >= 48, let first = coverImages.keys.first {
+              coverImages.removeValue(forKey: first)
+            }
+            coverImages[id] = image
+            return
+          }
+        } catch { if (error as NSError).code == 401 { return } }
+        do { try await Task.sleep(for: .seconds(min(8, attempt + 1))) } catch { return }
+      }
     }
     coverJobs[id] = job
     await job.value
-    coverJobs.removeValue(forKey: id)
+    if connection?.token == c.token { coverJobs.removeValue(forKey: id) }
   }
-
 }
