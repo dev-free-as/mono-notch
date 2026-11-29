@@ -62,6 +62,11 @@ enum Vault {
   @Published var lyrics: [LyricRow] = []
   @Published var artwork: UIImage?
   @Published var results: [Song] = []
+  @Published var catalog: LibraryCatalog?
+  @Published var coverImages: [String: UIImage] = [:]
+  @Published var libraryLoading = false
+  private var coverJobs: [String: Task<Void, Never>] = [:]
+  private var refreshing = false
   @Published var status = "Mac에 연결하세요"
   @Published var error: String?
   @Published var connecting = false
@@ -81,7 +86,7 @@ enum Vault {
     session?.invalidateAndCancel()
     let config = URLSessionConfiguration.ephemeral
     config.timeoutIntervalForRequest = 8
-    config.timeoutIntervalForResource = 12
+    config.timeoutIntervalForResource = 45
     config.waitsForConnectivity = false
     session = URLSession(
       configuration: config, delegate: PinnedSession(pin: pin), delegateQueue: nil)
@@ -131,6 +136,10 @@ enum Vault {
   {
     guard let url = URL(string: host + path), let session else { throw URLError(.badURL) }
     var req = URLRequest(url: url)
+    if path.hasPrefix("/v1/library") || path.hasPrefix("/v1/collection") {
+      req.timeoutInterval = 35
+    }
+    if path.hasPrefix("/v1/artwork") { req.timeoutInterval = 20 }
     if let token { req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
     if let body {
       req.httpMethod = "POST"
@@ -167,16 +176,19 @@ enum Vault {
     task = nil
   }
   func refresh() async {
-    guard let c = connection else { return }
+    guard let c = connection, !refreshing else { return }
+    refreshing = true
+    defer { refreshing = false }
     do {
       let rev = playback?.lyricRevision ?? ""
       let s: Playback = try await request(
         host: c.host, path: "/v1/state?revision=" + rev, token: c.token)
+      guard connection?.token == c.token else { return }
       if let rows = s.rows { lyrics = rows }
       playback = s
       receivedAt = Date()
       status = s.connected ? "연결됨" : "Music 다시 연결 중"
-      if artworkRevision != s.artworkRevision {
+      if artworkRevision != s.artworkRevision || (artwork == nil && !s.artworkRevision.isEmpty) {
         artworkRevision = s.artworkRevision
         artwork = nil
         if !s.artworkRevision.isEmpty,
@@ -231,7 +243,62 @@ enum Vault {
     lyrics = []
     artwork = nil
     artworkRevision = ""
+    catalog = nil
+    coverImages = [:]
+    for task in coverJobs.values { task.cancel() }
+    coverJobs = [:]
     Vault.clear()
     status = "Mac에 연결하세요"
   }
+  func loadLibrary(force: Bool = false) async {
+    guard let c = connection, !libraryLoading, catalog == nil || force else { return }
+    libraryLoading = true
+    defer { libraryLoading = false }
+    do {
+      let data: LibraryCatalog = try await request(
+        host: c.host, path: "/v1/library" + (force ? "?refresh=1" : ""), token: c.token)
+      guard connection?.token == c.token else { return }
+      catalog = data
+    } catch { self.error = message(error) }
+  }
+  func collection(kind: String, id: String = "") async -> [Song] {
+    guard let c = connection else { return [] }
+    var query = URLComponents()
+    query.queryItems = [
+      URLQueryItem(name: "kind", value: kind), URLQueryItem(name: "id", value: id),
+    ]
+    do {
+      let reply: SearchReply = try await request(
+        host: c.host, path: "/v1/collection?" + (query.percentEncodedQuery ?? ""), token: c.token)
+      return connection?.token == c.token ? reply.tracks : []
+    } catch {
+      self.error = message(error)
+      return []
+    }
+  }
+  func coverID(for song: Song) -> String {
+    catalog?.albums.first(where: { $0.id == song.albumId })?.artworkId ?? song.id
+  }
+  func loadCover(_ id: String) async {
+    guard !id.isEmpty, coverImages[id] == nil, let c = connection else { return }
+    if let job = coverJobs[id] {
+      await job.value
+      return
+    }
+    let job = Task {
+      do {
+        let data = try await raw(host: c.host, path: "/v1/artwork?track=" + id, token: c.token)
+        guard !Task.isCancelled, connection?.token == c.token, let image = UIImage(data: data)
+        else { return }
+        if coverImages.count > 100, let first = coverImages.keys.first {
+          coverImages.removeValue(forKey: first)
+        }
+        coverImages[id] = image
+      } catch {}
+    }
+    coverJobs[id] = job
+    await job.value
+    coverJobs.removeValue(forKey: id)
+  }
+
 }

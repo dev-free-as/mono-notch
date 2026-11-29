@@ -7,12 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08AC0FC0BC27796280570C1D /* ConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6DE3DBE32FB8D5C9BBE43E /* ConnectionView.swift */; };
 		23F3BC1DC2B429E94F3B3088 /* MonoRemoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F50D3D1BA93E718A00135E4 /* MonoRemoteApp.swift */; };
 		3DC4282430A414BD542831AD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = E08E36AA76C29DBC7B0EE052 /* Models.swift */; };
 		501AE7F557BB3F07DF9643BB /* RemoteClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA4367AB83C8B3A9AD2ACB1 /* RemoteClient.swift */; };
 		5B35B86AFB7FA28416D6761E /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04A00D40C7676B648606B05 /* Scanner.swift */; };
+		5CDFB52959B9C9E7B7856CB2 /* Lyrics in Resources */ = {isa = PBXBuildFile; fileRef = DA37B701ED2A19C31A011F69 /* Lyrics */; };
 		5EC175703A308D6BBBE35EFD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01EA88E0A534AB3A7950A873 /* Assets.xcassets */; };
 		A2E130DBD8AEF66A1988CF0E /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8723296B624373B56661BE /* Views.swift */; };
+		B1FF1CA4E30C69266820C606 /* LyricsWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67AF1AB1FA63B69782E938C /* LyricsWebView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,8 +24,11 @@
 		3F6BA153F319FC768D9BCFDE /* MonoRemote.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MonoRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8D8723296B624373B56661BE /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		9F50D3D1BA93E718A00135E4 /* MonoRemoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonoRemoteApp.swift; sourceTree = "<group>"; };
+		D67AF1AB1FA63B69782E938C /* LyricsWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsWebView.swift; sourceTree = "<group>"; };
+		DA37B701ED2A19C31A011F69 /* Lyrics */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Lyrics; path = Resources/Lyrics; sourceTree = SOURCE_ROOT; };
 		E04A00D40C7676B648606B05 /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
 		E08E36AA76C29DBC7B0EE052 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		EB6DE3DBE32FB8D5C9BBE43E /* ConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -30,6 +36,8 @@
 			isa = PBXGroup;
 			children = (
 				01EA88E0A534AB3A7950A873 /* Assets.xcassets */,
+				EB6DE3DBE32FB8D5C9BBE43E /* ConnectionView.swift */,
+				D67AF1AB1FA63B69782E938C /* LyricsWebView.swift */,
 				E08E36AA76C29DBC7B0EE052 /* Models.swift */,
 				9F50D3D1BA93E718A00135E4 /* MonoRemoteApp.swift */,
 				2CA4367AB83C8B3A9AD2ACB1 /* RemoteClient.swift */,
@@ -42,6 +50,7 @@
 		4C6A184B322C742E5C39CA7C = {
 			isa = PBXGroup;
 			children = (
+				DA37B701ED2A19C31A011F69 /* Lyrics */,
 				2F2BB4CB694EE4AC654AFB44 /* Sources */,
 				D87364C04244BF276741EA5C /* Products */,
 			);
@@ -86,7 +95,6 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					8692FF4A6722BA5CDF79EA62 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -116,6 +124,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5EC175703A308D6BBBE35EFD /* Assets.xcassets in Resources */,
+				5CDFB52959B9C9E7B7856CB2 /* Lyrics in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -126,6 +135,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				08AC0FC0BC27796280570C1D /* ConnectionView.swift in Sources */,
+				B1FF1CA4E30C69266820C606 /* LyricsWebView.swift in Sources */,
 				3DC4282430A414BD542831AD /* Models.swift in Sources */,
 				23F3BC1DC2B429E94F3B3088 /* MonoRemoteApp.swift in Sources */,
 				501AE7F557BB3F07DF9643BB /* RemoteClient.swift in Sources */,
@@ -171,9 +182,8 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -185,7 +195,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -267,9 +277,8 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -287,7 +296,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

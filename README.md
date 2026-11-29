@@ -23,6 +23,8 @@ Windows·Linux용 데스크톱 앱은 제공하지 않습니다. iPhone 앱은 �
 - **한국어 번역**: 제공처의 기존 번역을 표시하고, 번역 LRC·TXT 파일도 가져올 수 있습니다.
 - **표지 자동 연결**: macOS 재생 센터, Music, 저장된 표지와 iTunes 조회를 사용합니다. Apple Developer Key 없이 동작합니다.
 - **보관함 추가**: yt-dlp 검색, 메타데이터·표지 편집, FFmpeg 음량 보정 후 Mac의 Music 보관함으로 가져옵니다. `Mono Notch` 앨범·플레이리스트로 모읍니다.
+- **iPhone 보관함**: Mac Music의 앨범·플레이리스트·노래를 표지와 함께 탐색하고, 앨범·플레이리스트를 재생하거나 대기열에 추가합니다.
+- **iPhone AMLL 가사**: 기기에 포함된 실제 AMLL Core 엔진으로 원본 단어 타이밍과 번역을 표시합니다.
 - **iPhone 원격 제어**: 재생·일시정지·이전·다음, 재생 위치, Music 음량, 보관함 검색, 지금 재생, 다음 곡 추가, 대기열 정렬·삭제·비우기를 지원합니다.
 - **자동 테마**: 시스템 라이트·다크 모드를 따르며 수동 선택도 가능합니다.
 
@@ -60,7 +62,7 @@ brew install yt-dlp ffmpeg deno
 
 ## iPhone 앱 설치와 연결
 
-1. `ios/MonoRemote.xcodeproj`를 Xcode에서 엽니다.
+1. `ios/MonoRemote.xcodeproj`를 Xcode에서 엽니다. AMLL·스타일 번들은 소스에 포함되어 있습니다.
 2. **Signing & Capabilities**에서 본인의 Team을 선택합니다. 필요한 경우 Bundle Identifier도 본인 것으로 변경합니다.
 3. iPhone을 Mac에 연결하고 실행 대상으로 선택해 빌드·설치합니다.
 4. Mac의 Mono Notch → **설정 → 아이폰 원격 연결**을 켭니다.
@@ -77,7 +79,7 @@ cd ios
 xcodegen generate
 ```
 
-개인 개발팀 값은 프로젝트에 미리 지정하지 않았습니다.
+개인 개발팀 값은 프로젝트에 미리 지정하지 않았습니다. iPhone 가사 번들을 다시 생성하려면 먼저 `macos/`에서 `npm ci`를 실행한 뒤 저장소 루트에서 `node ios/scripts/build-lyrics.cjs`를 실행합니다.
 
 ## JSON 가사 형식
 
@@ -141,3 +143,7 @@ THIRD_PARTY_NOTICES.md
 프로젝트는 **AGPL-3.0-only**로 제공합니다. 전체 조건은 [LICENSE](LICENSE)를 참고하세요.
 
 [Apple Music-like Lyrics](https://github.com/amll-dev/applemusic-like-lyrics)의 실제 Core 엔진을 사용하며. MediaRemote 연결에는 YohakuCompanion의 MIT 코드 접근법을 참고했습니다. 외부 저작권·라이선스 고지는 유지하며 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리했습니다.
+
+## 디자인 0.16.0 / iPhone 1.1.0
+
+재생·보관함·가져오기·설정에서 공통 모노톤 표면, 여백, 라이트·다크 팔레트를 사용합니다. Mac 보관함은 앱에 가져온 작업 내역과 분리하여 실제 Music의 앨범·플레이리스트·노래를 보여 줍니다. 표지는 Music 보관함에서 읽고 없으면 일치하는 iTunes 표지로 보완합니다. 보관함 메타데이터와 인증된 표지 조회는 기존 HTTPS 원격 연결에서 제공하며 공개 인증 없이 노출하지 않습니다.

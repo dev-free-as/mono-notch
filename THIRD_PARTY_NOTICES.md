@@ -8,7 +8,8 @@
 - 라이선스: AGPL-3.0-only
 - 엔진 소스: `macos/third-party/amll-0.7.2/`
 - 라이선스 사본: `macos/app/third-party/AMLL-LICENSE.txt`
-- 번들 법적 고지: `macos/app/assets/*.LEGAL.txt`
+- 번들 법적 고지: `macos/app/assets/*.LEGAL.txt`, `ios/Resources/Lyrics/engine.js.LEGAL.txt`
+- iPhone 가사 화면에도 동일한 Core 엔진과 라이선스 사본을 포함합니다.
 
 결합된 Mono Notch 소스는 같은 AGPL-3.0-only로 제공합니다. 원본 코드의 저작자·주석은 보존합니다.
 

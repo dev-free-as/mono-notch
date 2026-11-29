@@ -8,12 +8,16 @@ struct Song: Codable, Identifiable, Equatable {
   let duration: Double
   var position: Double?
   var playing: Bool?
+  var albumId: String?
+  var albumArtist: String?
+  var trackNumber: Int?
 }
 struct LyricRow: Codable, Identifiable {
   var id: String { "\(t ?? -1)-\(text)" }
   let t: Double?
   let text: String
   let tr: String?
+  let words: [LyricWord]?
 }
 struct QueueItem: Codable, Identifiable {
   let id: String
@@ -48,4 +52,29 @@ struct PairConnection: Codable {
   let pin: String
   let token: String
   let name: String
+}
+
+struct LyricWord: Codable {
+  let t: Double
+  let d: Double
+  let w: String
+}
+struct Album: Codable, Identifiable {
+  let id: String
+  let title: String
+  let artist: String
+  let count: Int
+  let duration: Double
+  let artworkId: String
+}
+struct MusicPlaylist: Codable, Identifiable {
+  let id: String
+  let title: String
+  let count: Int
+  let artworkId: String
+}
+struct LibraryCatalog: Codable {
+  let albums: [Album]
+  let playlists: [MusicPlaylist]
+  let trackCount: Int
 }

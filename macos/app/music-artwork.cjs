@@ -1,12 +1,15 @@
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),{promisify}=require('node:util'),exec=promisify(require('node:child_process').execFile);
-async function read(t){
+async function read(t,{library=false}={}){
  if(!/^[a-f0-9]{16}$/i.test(t.id||''))return null;
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'mono-art-')),file=path.join(dir,'art');
  const script=`tell application "Music"
  if not running then return
- if persistent ID of current track is not "${t.id}" then return
- if (count of artworks of current track) is 0 then return
- set picture to raw data of artwork 1 of current track
+ ${library?`set candidates to (every track of library playlist 1 whose persistent ID is "${t.id}")
+ if (count of candidates) is 0 then return
+ set targetTrack to item 1 of candidates`:`if persistent ID of current track is not "${t.id}" then return
+ set targetTrack to current track`}
+ if (count of artworks of targetTrack) is 0 then return
+ set picture to raw data of artwork 1 of targetTrack
 end tell
 set handle to open for access POSIX file "${file}" with write permission
 try
