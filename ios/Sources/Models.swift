@@ -78,3 +78,28 @@ struct LibraryCatalog: Codable {
   let playlists: [MusicPlaylist]
   let trackCount: Int
 }
+
+struct ImportSong: Decodable, Identifiable {
+  let id: String
+  let title: String
+  let artist: String
+  let duration: Double
+  let live: Bool
+  let thumbnail: String
+  let provider: String?
+}
+struct ImportPreview: Decodable {
+  let results: [ImportSong]
+  let title: String
+  let isPlaylist: Bool
+  let truncated: Bool
+}
+struct ImportSummary: Decodable {
+  let queued: Int
+  let skipped: Int
+  let errors: [String]
+}
+struct ImportReply: Decodable {
+  let ok: Bool
+  let result: ImportSummary
+}

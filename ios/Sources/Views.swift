@@ -233,6 +233,7 @@ struct LyricsView: View {
 }
 struct LibraryView: View {
   @EnvironmentObject var client: RemoteClient
+  @State private var importing = false
   @State private var selected = 0
   @State private var query = ""
   @State private var allSongs: [Song] = []
@@ -317,7 +318,17 @@ struct LibraryView: View {
             )
           }
         }.padding(22)
-      }.navigationTitle("보관함").searchable(text: $query, prompt: "곡명, 가수, 앨범").refreshable {
+      }.navigationTitle("보관함").toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Button {
+            importing = true
+          } label: {
+            Image(systemName: "plus")
+          }.accessibilityLabel("링크에서 곡 가져오기")
+        }
+      }.sheet(isPresented: $importing) { LinkImportView() }.searchable(
+        text: $query, prompt: "곡명, 가수, 앨범"
+      ).refreshable {
         await client.loadLibrary(force: true)
         if selected == 2 { allSongs = await client.collection(kind: "all") }
       }.task { await client.loadLibrary() }.task(id: selected) {

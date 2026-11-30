@@ -87,7 +87,7 @@ enum Vault {
     session?.invalidateAndCancel()
     let config = URLSessionConfiguration.ephemeral
     config.timeoutIntervalForRequest = 8
-    config.timeoutIntervalForResource = 45
+    config.timeoutIntervalForResource = 240
     config.waitsForConnectivity = false
     session = URLSession(
       configuration: config, delegate: PinnedSession(pin: pin), delegateQueue: nil)
@@ -137,6 +137,7 @@ enum Vault {
   {
     guard let url = URL(string: host + path), let session else { throw URLError(.badURL) }
     var req = URLRequest(url: url)
+    if path.hasPrefix("/v1/import/preview") { req.timeoutInterval = 220 }
     if path.hasPrefix("/v1/library") || path.hasPrefix("/v1/collection") {
       req.timeoutInterval = 35
     }
@@ -321,4 +322,22 @@ enum Vault {
     await job.value
     if connection?.token == c.token { coverJobs.removeValue(forKey: id) }
   }
+  func previewImport(_ link: String) async throws -> ImportPreview {
+    guard let c = connection else { throw URLError(.notConnectedToInternet) }
+    var query = URLComponents()
+    query.queryItems = [URLQueryItem(name: "url", value: link)]
+    return try await request(
+      host: c.host, path: "/v1/import/preview?" + (query.percentEncodedQuery ?? ""), token: c.token)
+  }
+  func enqueueImport(_ ids: [String], format: String) async throws -> ImportSummary {
+    guard let c = connection else { throw URLError(.notConnectedToInternet) }
+    let reply: ImportReply = try await request(
+      host: c.host, path: "/v1/action",
+      body: [
+        "action": "importTracks", "value": ["sourceIds": ids, "format": format],
+        "requestId": UUID().uuidString,
+      ], token: c.token)
+    return reply.result
+  }
+
 }

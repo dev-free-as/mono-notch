@@ -31,5 +31,5 @@ const script=`on run argv
  end tell
  return POSIX path of targetLocation
 end run`;
-async function request(job,action){if(!/^[A-F0-9]{16}$/i.test(job.persistentID||''))throw Error('Music 곡 식별자를 확인하지 못했습니다.');let stdout;try{({stdout}=await exec('/usr/bin/osascript',['-e',script,'--',job.persistentID,'mono-notch:youtube:'+job.sourceId,action],{timeout:30000,maxBuffer:128000}))}catch(e){throw Error(e.stderr?.trim()||e.message)}return stdout.trim()}
+async function request(job,action){if(!/^[A-F0-9]{16}$/i.test(job.persistentID||''))throw Error('Music 곡 식별자를 확인하지 못했습니다.');let stdout;try{({stdout}=await exec('/usr/bin/osascript',['-e',script,'--',job.persistentID,require('./media-source.cjs').marker(job.sourceId),action],{timeout:30000,maxBuffer:128000}))}catch(e){throw Error(e.stderr?.trim()||e.message)}return stdout.trim()}
 module.exports={locate:job=>request(job,'locate'),refresh:job=>request(job,'refresh')};
