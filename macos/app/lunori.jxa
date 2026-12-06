@@ -1,0 +1,34 @@
+// Lunori MediaRemote bridge. Callback bridging adapted from Innei/YohakuCompanion
+// (MIT; app/third-party/YohakuCompanion-LICENSE.txt).
+ObjC.import('Foundation');ObjC.import('AppKit');
+ObjC.bindFunction('objc_msgSend',['void',['id','selector','id','id']]);
+function nil(v){if(v===null||v===undefined)return true;try{return Boolean(v.isNil())}catch(_){return false}}
+function unwrap(v){if(nil(v))return null;try{return ObjC.unwrap(v)}catch(_){return null}}
+function value(info,key){return nil(info)?null:unwrap(info.objectForKey('kMRMediaRemoteNowPlayingInfo'+key))}
+function identity(info){return JSON.stringify(['Title','Artist','Album','ContentItemIdentifier','UniqueIdentifier','ArtworkIdentifier'].map(k=>value(info,k)))}
+function run(argv){try{
+ const framework=$.NSBundle.bundleWithPath('/System/Library/PrivateFrameworks/MediaRemote.framework');if(nil(framework)||!framework.load)return 'null';
+ const R=$.NSClassFromString('MRNowPlayingRequest');if(nil(R))return 'null';
+ const playerPath=R.localNowPlayingPlayerPath;if(nil(playerPath)||nil(playerPath.client))return 'null';
+ const client=playerPath.client;let bundleId=unwrap(client.parentApplicationBundleIdentifier)||unwrap(client.bundleIdentifier);
+ if(bundleId!=='dev.lunori.player')return 'null';
+ if(argv&&argv[0]==='command'){
+  const action=argv[1];
+  if(action==='seek'){const seconds=Number(argv[2]);if(!Number.isFinite(seconds)||seconds<0||seconds>86400)return 'false';ObjC.bindFunction('MRMediaRemoteSetElapsedTime',['void',['double']]);$.MRMediaRemoteSetElapsedTime(seconds);return 'true'}
+  const commands={toggle:2,nexttrack:4,previoustrack:5};if(!Object.prototype.hasOwnProperty.call(commands,action))return 'false';ObjC.bindFunction('MRMediaRemoteSendCommand',['bool',['int','id']]);return JSON.stringify(Boolean($.MRMediaRemoteSendCommand(commands[action],null)));
+ }
+ const request=R.alloc.initWithPlayerPath(playerPath),keepAlive=[playerPath,request];
+ let info=null,after=null,art=null,infoDone=false,artDone=false,afterDone=false;
+ function callback(selector,fn){const sel=$.NSSelectorFromString(selector);if(!request.respondsToSelector(sel))return false;const block=ObjC.block(['void',['id','id']],fn),holder=$.NSPredicate.predicateWithBlock(block),nativeBlock=holder.valueForKey('block');keepAlive.push(block,holder,nativeBlock);$.objc_msgSend(request,sel,nativeBlock,null);return true}
+ const deadline=Date.now()+1800;
+ function wait(test){while(!test()&&Date.now()<deadline)$.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(.02))}
+ if(!callback('requestNowPlayingInfoWithCompletion:',function(v,e){info=nil(e)?v:null;infoDone=true}))return 'null';
+ if(!callback('requestNowPlayingItemArtworkWithCompletion:',function(v,e){art=nil(e)?v:null;artDone=true}))return 'null';
+ wait(()=>infoDone);if(!infoDone||nil(info))return 'null';wait(()=>artDone);
+ callback('requestNowPlayingInfoWithCompletion:',function(v,e){after=nil(e)?v:null;afterDone=true});wait(()=>afterDone);
+ if(!afterDone||nil(after)||identity(info)!==identity(after))return 'null';
+ let artworkBase64=null;
+ if(!nil(art)){const data=art.respondsToSelector($.NSSelectorFromString('imageData'))?art.imageData:art;if(!nil(data)&&Number(data.length)>0&&Number(data.length)<=8*1024*1024){const image=$.NSBitmapImageRep.imageRepWithData(data);if(!nil(image)){const png=image.representationUsingTypeProperties($.NSJPEGFileType,$({NSImageCompressionFactor:0.8}));if(!nil(png)&&Number(png.length)<=8*1024*1024)artworkBase64=unwrap(png.base64EncodedStringWithOptions(0))}}}
+ let timestamp=null;const raw=info.objectForKey('kMRMediaRemoteNowPlayingInfoTimestamp');if(!nil(raw)&&raw.respondsToSelector($.NSSelectorFromString('timeIntervalSince1970')))timestamp=Number(raw.timeIntervalSince1970)*1000;
+ return JSON.stringify({bundleId,title:value(info,'Title'),artist:value(info,'Artist'),album:value(info,'Album'),duration:value(info,'Duration'),elapsed:value(info,'ElapsedTime'),rate:value(info,'PlaybackRate'),timestamp,identifier:value(info,'ContentItemIdentifier')||value(info,'UniqueIdentifier'),artworkBase64,stable:true});
+}catch(_){return 'null'}}

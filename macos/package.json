@@ -1,6 +1,6 @@
 {
   "name": "mono-notch",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "productName": "Mono Notch",
   "main": "app/main.cjs",
   "scripts": {
@@ -30,7 +30,7 @@
       "identity": null,
       "category": "public.app-category.music",
       "extendInfo": {
-        "NSAppleEventsUsageDescription": "현재 Apple Music 곡과 재생 상태를 표시하고 재생을 제어합니다."
+        "NSAppleEventsUsageDescription": "Music 및 Lunori의 현재 곡과 재생 상태를 표시하고 재생을 제어합니다."
       },
       "target": [
         "dir"
