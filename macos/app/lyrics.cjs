@@ -1,5 +1,5 @@
 const crypto=require('node:crypto');
-function key(t){return crypto.createHash('sha256').update(JSON.stringify([t.title,t.artist,t.album])).digest('hex')}
+function key(t){if(t.player==='local')return crypto.createHash('sha256').update(t.id).digest('hex');return crypto.createHash('sha256').update(JSON.stringify([t.title,t.artist,t.album])).digest('hex')}
 function parse(text){
  const rows=[];let offset=0;
  for(const line of text.split(/\r?\n/)){
